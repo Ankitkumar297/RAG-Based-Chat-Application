@@ -1,0 +1,3 @@
+import {describe,it,expect} from 'vitest';
+import {chunkPages} from './pdf.js';
+describe('page aware chunking',()=>{it('keeps sources on their original pages',()=>{const chunks=chunkPages([{page:1,text:'Revenue | 2025\nNorth | 42'},{page:2,text:'Revenue | 2026\nNorth | 51'}]);expect(chunks).toHaveLength(2);expect(chunks[0]).toMatchObject({page:1,ordinal:0});expect(chunks[1]).toMatchObject({page:2,ordinal:0});expect(chunks[0].content).toContain('North | 42')});it('splits long pages with overlap',()=>{const chunks=chunkPages([{page:7,text:Array.from({length:80},(_,i)=>`Line ${i}: ${'a'.repeat(30)}`).join('\n')}]);expect(chunks.length).toBeGreaterThan(1);expect(chunks.every(c=>c.page===7)).toBe(true)})});
