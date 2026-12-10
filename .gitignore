@@ -6,3 +6,5 @@ dist/
 uploads/
 coverage/
 *.log
+tmp/
+eval/external/
