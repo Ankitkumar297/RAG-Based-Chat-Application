@@ -1,15 +1,15 @@
 {
-  "runAt": "2026-12-10T17:34:12.730Z",
+  "runAt": "2026-12-10T17:51:06.721Z",
   "source": "https://www.unicef.org/media/172241/file/unicef-annual-report-2024-en.pdf",
   "checks": [
     {
       "name": "2024 total revenue",
       "expected": "8,612 million, PDF page 45",
       "status": 200,
-      "answer": "According to the UNICEF Annual Report 2024, the total revenue in 2024 was $8,612 million.",
+      "answer": "According to the UNICEF Annual Report 2024, the total revenue in 2024 was US$8,612 million.",
       "kind": "fact",
       "citation": {
-        "documentId": "287dc67e-8a15-4654-8176-2ddba5af9e89",
+        "documentId": "8e8d2798-d6dd-4900-8b12-1ec1fbc27733",
         "documentName": "unicef-annual-report-2024.pdf",
         "version": 1,
         "page": 45,
@@ -24,7 +24,7 @@
       "answer": "According to the UNICEF Annual Report 2024, the total expenditure in 2024 was US$8,099 million.",
       "kind": "fact",
       "citation": {
-        "documentId": "287dc67e-8a15-4654-8176-2ddba5af9e89",
+        "documentId": "8e8d2798-d6dd-4900-8b12-1ec1fbc27733",
         "documentName": "unicef-annual-report-2024.pdf",
         "version": 1,
         "page": 45,
@@ -35,8 +35,8 @@
   ],
   "error": null,
   "document": {
-    "documentId": "287dc67e-8a15-4654-8176-2ddba5af9e89",
-    "versionId": "7dd87032-a095-45e1-91f1-acc05ccd1c58",
+    "documentId": "8e8d2798-d6dd-4900-8b12-1ec1fbc27733",
+    "versionId": "023f0640-4705-4db4-9dc4-cf45b687a9ee",
     "status": "processing"
   },
   "pages": 56
