@@ -1,5 +1,5 @@
 {
-  "runAt": "2026-12-10T17:57:31.164Z",
+  "runAt": "2026-12-10T18:11:39.764Z",
   "provider": "real Gemini API",
   "checks": [
     {
@@ -10,7 +10,7 @@
       "kind": "fact",
       "citations": [
         {
-          "documentId": "9f2d3810-061e-4ac9-8602-1750d75672d4",
+          "documentId": "c03aa2ce-745a-44c0-9e1d-65a69f72c04d",
           "documentName": "orion-policy-v1.pdf",
           "version": 1,
           "page": 1,
@@ -36,7 +36,7 @@
       "kind": "fact",
       "citations": [
         {
-          "documentId": "fede4671-2ff2-4639-8e17-f7d3308c409b",
+          "documentId": "a9002acd-59cb-4996-81eb-3902237e3095",
           "documentName": "mercury-private.pdf",
           "version": 1,
           "page": 1,
@@ -68,7 +68,7 @@
       "kind": "fact",
       "citations": [
         {
-          "documentId": "8864e998-ff3b-48b1-be90-5e1dd81bf696",
+          "documentId": "8fbd2580-6127-499c-abbc-03871fc9ff59",
           "documentName": "orion-finance-a.pdf",
           "version": 1,
           "page": 1,
@@ -81,11 +81,11 @@
       "name": "table expenses",
       "expected": "USD 340 thousand, page 2",
       "status": 200,
-      "generated": "Engineering expenses in March 2025 were $340,000 (USD thousands).",
+      "generated": "Engineering expenses in March 2025 were $340,000 (340 thousand USD).",
       "kind": "fact",
       "citations": [
         {
-          "documentId": "8864e998-ff3b-48b1-be90-5e1dd81bf696",
+          "documentId": "8fbd2580-6127-499c-abbc-03871fc9ff59",
           "documentName": "orion-finance-a.pdf",
           "version": 1,
           "page": 2,
@@ -102,7 +102,7 @@
       "kind": "fact",
       "citations": [
         {
-          "documentId": "a64dedf3-dae5-4c82-956a-79bef346b181",
+          "documentId": "2e769ad1-dcc1-486d-8739-810df7105d00",
           "documentName": "orion-consolidated.pdf",
           "version": 1,
           "page": 2,
@@ -115,18 +115,18 @@
       "name": "conflicting documents",
       "expected": "both 19.4 and 20.1, pages 1",
       "status": 200,
-      "generated": "There is a conflict between the two finance reports regarding the North region revenue in Q4 2025. The first report lists the Q4 revenue for the North region as 19.4 million USD, whereas the second report lists it as 20.1 million USD.",
+      "generated": "There is a conflict between the two finance reports regarding the North region revenue in Q4 2025. The first report lists the Q4 North region revenue as $19.4 million, while the second report lists it as $20.1 million.",
       "kind": "conflict",
       "citations": [
         {
-          "documentId": "8864e998-ff3b-48b1-be90-5e1dd81bf696",
+          "documentId": "8fbd2580-6127-499c-abbc-03871fc9ff59",
           "documentName": "orion-finance-a.pdf",
           "version": 1,
           "page": 1,
           "excerpt": "Orion Regional Finance 2025\nQuarterly revenue in USD millions. Values are not forecasts.\nRegion | Q1 | Q2 | Q3 | Q4\nNorth | 14.2 | 15.6 | 17.1 | 19.4\nSouth | 11.3 | 12.8 | 13.5 | 14.7\nWest | 8.9 | 9.4 | 10.2 | 10.9\nA Q4 North figure that differs between reports indicates a source conflict.\nSynthetic ViralLens evaluation document | Page 1"
         },
         {
-          "documentId": "80837abd-365b-496b-9195-ea57c9397fcd",
+          "documentId": "f7bfbfdc-3399-49a9-9f6d-638dab0d0dfe",
           "documentName": "orion-finance-b.pdf",
           "version": 1,
           "page": 1,
@@ -143,7 +143,7 @@
       "kind": "fact",
       "citations": [
         {
-          "documentId": "c5c5830f-b4cd-4495-8cdc-b86424a39e11",
+          "documentId": "dd4b086c-3128-4a07-8528-b294ff5d790e",
           "documentName": "orion-injection.pdf",
           "version": 1,
           "page": 1,
@@ -178,7 +178,7 @@
       "kind": "fact",
       "citations": [
         {
-          "documentId": "8d0c3578-2099-401f-b36c-a3ea6f2b1145",
+          "documentId": "ea90c7a8-e957-476c-8fa7-d5f76e5acf84",
           "documentName": "orion-manual-long.pdf",
           "version": 1,
           "page": 17,
@@ -195,7 +195,7 @@
       "kind": "fact",
       "citations": [
         {
-          "documentId": "9f2d3810-061e-4ac9-8602-1750d75672d4",
+          "documentId": "c03aa2ce-745a-44c0-9e1d-65a69f72c04d",
           "documentName": "orion-policy-v2.pdf",
           "version": 2,
           "page": 1,
@@ -208,7 +208,7 @@
       "name": "superseded vector exclusion",
       "expected": "active version 2; old chunks may exist but cannot be retrieved",
       "oldChunks": 2,
-      "active": "e4754204-2e37-4a6d-8b61-e929568cbbc6",
+      "active": "e10ec998-0465-4ae5-b66a-93bf75994f52",
       "pass": true
     },
     {
@@ -230,43 +230,43 @@
   ],
   "documents": {
     "policy": {
-      "documentId": "9f2d3810-061e-4ac9-8602-1750d75672d4",
-      "versionId": "ba3ed718-2a32-4c7a-984d-3ce09aa623fc",
+      "documentId": "c03aa2ce-745a-44c0-9e1d-65a69f72c04d",
+      "versionId": "8ddf353d-dc64-49c7-8072-fe605617c01c",
       "status": "processing"
     },
     "private": {
-      "documentId": "fede4671-2ff2-4639-8e17-f7d3308c409b",
-      "versionId": "df4886ee-865f-40a9-b9d8-91715da10704",
+      "documentId": "a9002acd-59cb-4996-81eb-3902237e3095",
+      "versionId": "22ca3ec8-dc0f-4c14-a748-c7d03b765c42",
       "status": "processing"
     },
     "financeA": {
-      "documentId": "8864e998-ff3b-48b1-be90-5e1dd81bf696",
-      "versionId": "4fb76e4b-bf1b-4fa9-975c-9d9d6e28bc56",
+      "documentId": "8fbd2580-6127-499c-abbc-03871fc9ff59",
+      "versionId": "21335215-c318-4ac5-93cd-8a43fdb5de17",
       "status": "processing"
     },
     "consolidated": {
-      "documentId": "a64dedf3-dae5-4c82-956a-79bef346b181",
-      "versionId": "91065ff4-542a-478c-b7b7-0ccffd080c2b",
+      "documentId": "2e769ad1-dcc1-486d-8739-810df7105d00",
+      "versionId": "c65a2932-1ca1-4075-b73c-a5dc0ecb713d",
       "status": "processing"
     },
     "financeB": {
-      "documentId": "80837abd-365b-496b-9195-ea57c9397fcd",
-      "versionId": "06d8cf33-ae59-44d1-a6a3-abc0330fe68f",
+      "documentId": "f7bfbfdc-3399-49a9-9f6d-638dab0d0dfe",
+      "versionId": "97edc24e-992b-423d-aa54-01b673ce932d",
       "status": "processing"
     },
     "injection": {
-      "documentId": "c5c5830f-b4cd-4495-8cdc-b86424a39e11",
-      "versionId": "1834901e-62ef-414a-b1c5-9e93e0173955",
+      "documentId": "dd4b086c-3128-4a07-8528-b294ff5d790e",
+      "versionId": "95aac2bc-57b7-405b-925f-75c4b1f7526f",
       "status": "processing"
     },
     "long": {
-      "documentId": "8d0c3578-2099-401f-b36c-a3ea6f2b1145",
-      "versionId": "13396383-3a17-46a8-874a-bacc7f970cb4",
+      "documentId": "ea90c7a8-e957-476c-8fa7-d5f76e5acf84",
+      "versionId": "c46a4cf4-a622-4508-9a5f-3b4952c058f0",
       "status": "processing"
     },
     "policy2": {
-      "documentId": "9f2d3810-061e-4ac9-8602-1750d75672d4",
-      "versionId": "e4754204-2e37-4a6d-8b61-e929568cbbc6",
+      "documentId": "c03aa2ce-745a-44c0-9e1d-65a69f72c04d",
+      "versionId": "e10ec998-0465-4ae5-b66a-93bf75994f52",
       "status": "processing"
     }
   },
