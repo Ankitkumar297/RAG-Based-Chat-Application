@@ -4,7 +4,7 @@ ViralLens is a TypeScript document chat application. Users can register, upload 
 
 ## Start
 
-1. Copy `.env.example` to `.env`. Set `GEMINI_API_KEY` and a random `SESSION_SECRET` (at least 32 characters). Do not commit `.env`.
+1. Copy `.env.example` to `.env`. Set `GEMINI_API_KEY`. Do not commit `.env`.
 2. Run `docker compose up --build`.
 3. Open <http://localhost:3000>.
 
@@ -45,4 +45,4 @@ Alternatives considered: an external vector database would add operational compl
 
 ## Verification
 
-Run `npm run build`. The API test command is `npm run test -w apps/api`. The status and actual results of executed checks are recorded in `REQUIREMENTS.md`; unexecuted tests are explicitly marked. A browser walkthrough should cover sign-up, upload, readiness, question, source page, replacement, deletion, and a second account's isolation.
+Run `npm run build`, `npm run test -w apps/api`, and `node scripts/smoke.mjs` after starting Compose. The status and actual results of executed checks are recorded in `REQUIREMENTS.md`; unexecuted tests are explicitly marked. A browser walkthrough should cover sign-up, upload, readiness, question, source page, replacement, deletion, and a second account's isolation.

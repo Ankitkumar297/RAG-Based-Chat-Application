@@ -36,3 +36,8 @@ services:
 volumes:
   pgdata:
   uploads:
+networks:
+  default:
+    ipam:
+      config:
+        - subnet: 10.77.99.0/24
