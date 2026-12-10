@@ -1,0 +1,43 @@
+{
+  "runAt": "2026-12-10T17:34:12.730Z",
+  "source": "https://www.unicef.org/media/172241/file/unicef-annual-report-2024-en.pdf",
+  "checks": [
+    {
+      "name": "2024 total revenue",
+      "expected": "8,612 million, PDF page 45",
+      "status": 200,
+      "answer": "According to the UNICEF Annual Report 2024, the total revenue in 2024 was $8,612 million.",
+      "kind": "fact",
+      "citation": {
+        "documentId": "287dc67e-8a15-4654-8176-2ddba5af9e89",
+        "documentName": "unicef-annual-report-2024.pdf",
+        "version": 1,
+        "page": 45,
+        "excerpt": "FINANCIALS | 43\nRevenue by type of funding\n(RR, ORR, ORE), 2016–2024 | For every child\n( | US$ millions | ) | 2024 total revenue:\n$8,612 million\nUNICEF Annual Report 2024\n$11,000\n$10,000\n$9,000 | $1,629\nOther\n$8,000\n$1,782 | Resources,\n$1,697\n$1,855\nEmergency\n$7,000\n$1,427\n$6,000\n$4,345\n$1,424 | $1,381\n$1,807\n$5,000 | Other\n$3,660 | $4,580\n$4,410 | Resources,\n$1,317\n$4,000 | $3,763\nRegular\n$2,981\n$3,026\n$3,000 | $2,942\n$1,859\n$2,000\n$4,355 | Core or\n$3,054 | Regular\n$1,000 | $2,571\n$2,015 | $2,127 | $2,050 | $2,258 | $2,504\n$1,927 | Resources\n2016 | 2017 | 2018 | 2019 | 2020 | 2021 | 2022 | 2023 | 2024\nUNICEF Expenditure, 2024\n( | US$ millions | )\nExpenditure\nBUDGET CATEGORY\nThis report presents information on both\nexpenditures and expenses incurred by\nDevelopment | $7,381\nUNICEF in the course of its operations and\nprogramme delivery.\nProgramme | $7,178\nExpenses | are presented on an accrual basis and\nreflect operating and programmatic costs.\nDevelopment effectiveness | $203\nExpenditure | are presented on a modified cash\nbasis and represent the use of allocated budgetary | Management | $407\nresources, including capital expenditures.\nUnited Nations development coordination | $10\nIndependent oversight and assurance | $29\n91%\nSpecial purpose | (including capital investment | ) | $33\nof UNICEF\nexpenditure\nPrivate fundraising and partnerships | $239\nin 2024 was in\n*\nprogrammes\n"
+      },
+      "pass": true
+    },
+    {
+      "name": "2024 total expenditure",
+      "expected": "8,099 million, PDF page 45",
+      "status": 200,
+      "answer": "According to the UNICEF Annual Report 2024, the total expenditure in 2024 was US$8,099 million.",
+      "kind": "fact",
+      "citation": {
+        "documentId": "287dc67e-8a15-4654-8176-2ddba5af9e89",
+        "documentName": "unicef-annual-report-2024.pdf",
+        "version": 1,
+        "page": 45,
+        "excerpt": "ures.\nUnited Nations development coordination | $10\nIndependent oversight and assurance | $29\n91%\nSpecial purpose | (including capital investment | ) | $33\nof UNICEF\nexpenditure\nPrivate fundraising and partnerships | $239\nin 2024 was in\n*\nprogrammes\n\nTotal expenditure | $8,099\n*\nThis | figure reflects the share of combined expenditure of Programmes and Development Effectiveness. | Programmes | refers to direct\nprogrammes for children at the country, regional and global level. | Development Effectiveness | refers to UNICEF’s technical excellence\nand results-based management for high-quality programmes."
+      },
+      "pass": true
+    }
+  ],
+  "error": null,
+  "document": {
+    "documentId": "287dc67e-8a15-4654-8176-2ddba5af9e89",
+    "versionId": "7dd87032-a095-45e1-91f1-acc05ccd1c58",
+    "status": "processing"
+  },
+  "pages": 56
+}

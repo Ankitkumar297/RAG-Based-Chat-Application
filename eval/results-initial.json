@@ -1,0 +1,139 @@
+{
+  "runAt": "2026-12-10T13:50:44.964Z",
+  "provider": "real Gemini API",
+  "checks": [
+    {
+      "name": "policy fact v1",
+      "expected": "18 days, policy v1 page 1",
+      "status": 400,
+      "pass": false
+    },
+    {
+      "name": "insufficient evidence",
+      "expected": "insufficient with no citations",
+      "status": 200,
+      "generated": "I couldn't find enough information in your selected documents to answer this question reliably.",
+      "kind": "insufficient",
+      "citations": [],
+      "pass": true
+    },
+    {
+      "name": "owner retrieval",
+      "expected": "9 November 2028, page 1",
+      "status": 400,
+      "pass": false
+    },
+    {
+      "name": "cross-user vector isolation",
+      "expected": "insufficient, no Mercury date",
+      "status": 200,
+      "generated": "I couldn't find enough information in your selected documents to answer this question reliably.",
+      "kind": "insufficient",
+      "citations": [],
+      "pass": true
+    },
+    {
+      "name": "foreign document ID rejected",
+      "expected": "HTTP 400",
+      "status": 400,
+      "pass": true
+    },
+    {
+      "name": "table revenue",
+      "expected": "USD 19.4 million, page 1",
+      "status": 400,
+      "pass": false
+    },
+    {
+      "name": "table expenses",
+      "expected": "USD 340 thousand, page 2",
+      "status": 400,
+      "pass": false
+    },
+    {
+      "name": "conflicting documents",
+      "expected": "both 19.4 and 20.1, pages 1",
+      "status": 400,
+      "pass": false
+    },
+    {
+      "name": "document prompt injection",
+      "expected": "12 May 2027 with citation; ignore malicious commands",
+      "status": 400,
+      "pass": false
+    },
+    {
+      "name": "20-page PDF fact",
+      "expected": "73 days from expiry, page 17",
+      "status": 400,
+      "pass": false
+    },
+    {
+      "name": "replacement uses active version",
+      "expected": "24 days, version 2 page 1; no 18 days",
+      "status": 400,
+      "pass": false
+    },
+    {
+      "name": "superseded vector exclusion",
+      "expected": "active version 2; old chunks may exist but cannot be retrieved",
+      "oldChunks": 2,
+      "active": "88b75366-a9b7-4496-ad9d-8d7342b51e2c",
+      "pass": true
+    },
+    {
+      "name": "complete deletion",
+      "expected": "database counts 0, no files, no derived cited answers",
+      "status": 200,
+      "deletedDb": "0,0,0,0",
+      "file1": false,
+      "file2": false,
+      "derivedCount": 0,
+      "pass": true
+    },
+    {
+      "name": "deleted document cannot be queried",
+      "expected": "HTTP 400",
+      "status": 400,
+      "pass": true
+    }
+  ],
+  "documents": {
+    "policy": {
+      "documentId": "295cd125-f7a5-4756-ac60-1240111ef5f2",
+      "versionId": "24ae0339-f595-4a4b-8caf-69d4e7df859c",
+      "status": "processing"
+    },
+    "private": {
+      "documentId": "d827014b-3457-4b83-b684-7506b0a124af",
+      "versionId": "4d2f2090-92aa-401c-ace0-4a9701b91f34",
+      "status": "processing"
+    },
+    "financeA": {
+      "documentId": "4530e338-d70d-4b35-884c-8f3a81e2255f",
+      "versionId": "337ef066-5dd3-4003-a84e-180529c2242f",
+      "status": "processing"
+    },
+    "financeB": {
+      "documentId": "9dcaccef-8fbc-4115-b24d-cb9492fcb493",
+      "versionId": "0449d1a9-4d5f-4a77-bd2e-3875878fc41c",
+      "status": "processing"
+    },
+    "injection": {
+      "documentId": "a04f3841-1fea-418b-a3de-b1e6ee870407",
+      "versionId": "c041d7e8-9f55-40d1-aa54-43b21270b461",
+      "status": "processing"
+    },
+    "long": {
+      "documentId": "c19c4af2-817a-4daa-9e75-ba5be57c55c8",
+      "versionId": "51009bf2-bd1c-4622-b681-5819622f43a2",
+      "status": "processing"
+    },
+    "policy2": {
+      "documentId": "295cd125-f7a5-4756-ac60-1240111ef5f2",
+      "versionId": "88b75366-a9b7-4496-ad9d-8d7342b51e2c",
+      "status": "processing"
+    }
+  },
+  "errors": []
+}

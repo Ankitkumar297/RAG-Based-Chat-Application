@@ -1,0 +1,11 @@
+{
+  "runAt": "2026-12-10T14:08:33.309Z",
+  "source": "https://www.unicef.org/media/172241/file/unicef-annual-report-2024-en.pdf",
+  "checks": [],
+  "error": "Indexing failed: AI provider returned 429",
+  "document": {
+    "documentId": "f5fd1fa8-337b-4aa6-a029-67986730b230",
+    "versionId": "a6b57bcd-aadc-4ad6-bceb-7038287bdf2f",
+    "status": "processing"
+  }
+}
