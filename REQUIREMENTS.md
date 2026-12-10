@@ -70,7 +70,7 @@ These are finite evaluation cases. A citation identifies a retrieved passage; it
 | 13 Reliability | Failed versions excluded; bounded retries/backoff; upload proxy size aligned | Tested on real 429; jobs are not durable across API restarts |
 | 14 Testing | Unit, smoke, live RAG, source-page audits | Executed results above; no Playwright suite |
 | 15 Deployment | `docker compose up --build -d` with health checks and volumes | Started and tested locally; no deployed URL |
-| 16 Git | Incremental development commits | See `git log`; final verification commit pending at time of this audit |
+| 16 Git | Incremental development commits | Verification and audit committed in `1626b44` and `5e7b24a` |
 | 17 README | Architecture, setup, privacy, RAG, tradeoffs, limits | Updated |
 | 18 AI usage | `AGENTS.md`, `AI_USAGE.md` and genuine mistakes | Updated |
 | 19 Demo | `DEMO.md` script | Manual recording pending |
