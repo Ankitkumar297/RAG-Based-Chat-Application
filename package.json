@@ -6,7 +6,8 @@
   "scripts": {
     "test": "npm run test -w apps/api",
     "dev": "npm run dev -w apps/api & npm run dev -w apps/web",
-    "build": "npm run build -w apps/api && npm run build -w apps/web"
+    "build": "npm run build -w apps/api && npm run build -w apps/web",
+    "lint": "eslint apps/api/src apps/web/app apps/web/next.config.ts"
   },
   "keywords": [],
   "author": "",
@@ -16,5 +17,10 @@
   "workspaces": [
     "apps/api",
     "apps/web"
-  ]
+  ],
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.16.0",
+    "typescript-eslint": "^8.75.0"
+  }
 }
