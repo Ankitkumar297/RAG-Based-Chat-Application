@@ -2,9 +2,21 @@
 from pathlib import Path
 from reportlab.pdfgen import canvas
 from reportlab.lib.pagesizes import letter
+from reportlab.lib.utils import ImageReader
+from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).parent / "fixtures"
 ROOT.mkdir(parents=True, exist_ok=True)
+
+# Image-only page for the OCR regression. No selectable PDF text is added.
+image = Image.new("RGB", (1800, 900), "white")
+draw = ImageDraw.Draw(image)
+draw.text((90, 120), "Orion scanned access memo", fill="black", font=ImageFont.load_default(size=58))
+draw.text((90, 300), "Emergency access code expires after 47 days.", fill="black", font=ImageFont.load_default(size=52))
+scanned = canvas.Canvas(str(ROOT / "orion-scanned.pdf"), pagesize=letter)
+scanned.drawImage(ImageReader(image), 40, 350, width=530, height=265)
+scanned.showPage()
+scanned.save()
 
 
 def start(name):

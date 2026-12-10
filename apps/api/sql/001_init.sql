@@ -4,10 +4,12 @@ CREATE TABLE IF NOT EXISTS sessions(id uuid PRIMARY KEY DEFAULT gen_random_uuid(
 CREATE TABLE IF NOT EXISTS documents(id uuid PRIMARY KEY DEFAULT gen_random_uuid(),user_id uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,name text NOT NULL,active_version_id uuid,created_at timestamptz NOT NULL DEFAULT now());
 CREATE TABLE IF NOT EXISTS document_versions(id uuid PRIMARY KEY DEFAULT gen_random_uuid(),document_id uuid NOT NULL REFERENCES documents(id) ON DELETE CASCADE,version integer NOT NULL,status text NOT NULL DEFAULT 'processing',error text,file_path text NOT NULL,page_count integer,created_at timestamptz NOT NULL DEFAULT now(),UNIQUE(document_id,version));
 ALTER TABLE document_versions ADD COLUMN IF NOT EXISTS original_name text;
+ALTER TABLE document_versions ADD COLUMN IF NOT EXISTS ocr_page_count integer NOT NULL DEFAULT 0;
 DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname='active_version_fk') THEN ALTER TABLE documents ADD CONSTRAINT active_version_fk FOREIGN KEY(active_version_id) REFERENCES document_versions(id) ON DELETE SET NULL; END IF; END $$;
 CREATE TABLE IF NOT EXISTS chunks(id uuid PRIMARY KEY DEFAULT gen_random_uuid(),version_id uuid NOT NULL REFERENCES document_versions(id) ON DELETE CASCADE,page integer NOT NULL,ordinal integer NOT NULL,content text NOT NULL,embedding vector(768) NOT NULL,search tsvector GENERATED ALWAYS AS (to_tsvector('english',content)) STORED);
 CREATE INDEX IF NOT EXISTS chunks_search_idx ON chunks USING gin(search);
 CREATE INDEX IF NOT EXISTS chunks_version_idx ON chunks(version_id);
+CREATE UNIQUE INDEX IF NOT EXISTS chunks_version_page_ordinal_idx ON chunks(version_id,page,ordinal);
 CREATE TABLE IF NOT EXISTS chats(id uuid PRIMARY KEY DEFAULT gen_random_uuid(),user_id uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,title text NOT NULL DEFAULT 'New chat',created_at timestamptz NOT NULL DEFAULT now());
 CREATE TABLE IF NOT EXISTS messages(id uuid PRIMARY KEY DEFAULT gen_random_uuid(),chat_id uuid NOT NULL REFERENCES chats(id) ON DELETE CASCADE,role text NOT NULL,content text NOT NULL,created_at timestamptz NOT NULL DEFAULT now());
 CREATE TABLE IF NOT EXISTS citations(id uuid PRIMARY KEY DEFAULT gen_random_uuid(),message_id uuid NOT NULL REFERENCES messages(id) ON DELETE CASCADE,chunk_id uuid REFERENCES chunks(id) ON DELETE CASCADE,document_id uuid REFERENCES documents(id) ON DELETE CASCADE,version integer NOT NULL,page integer NOT NULL,excerpt text NOT NULL);
