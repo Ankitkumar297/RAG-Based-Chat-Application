@@ -20,8 +20,9 @@ export async function answerQuestion(deps:Dependencies,userId:string,chatId:stri
   const ensureActive=()=>{if(signal?.aborted)throw new AIProviderError('Answer timed out; please retry.',504)};
   ensureActive();
   const expected=new Set(documentIds);
-  const docs=await deps.pool.query('SELECT id FROM documents WHERE id=ANY($1::uuid[]) AND user_id=$2 AND active_version_id IS NOT NULL',[documentIds,userId]);
+  const docs=await deps.pool.query('SELECT id,active_version_id FROM documents WHERE id=ANY($1::uuid[]) AND user_id=$2 AND active_version_id IS NOT NULL',[documentIds,userId]);
   if(docs.rowCount!==expected.size)return {status:400,data:{error:'Select ready documents you own'}};
+  const selectedVersions=new Map<string,string>(docs.rows.map(d=>[d.id,d.active_version_id]));
   let model:'gemini'|'local'='gemini';
   let vector:number[]|undefined;
   const complete=deps.hasCompleteGemini?await deps.hasCompleteGemini(userId,documentIds):true;
@@ -54,7 +55,7 @@ export async function answerQuestion(deps:Dependencies,userId:string,chatId:stri
   try{
     await client.query('BEGIN');
     const current=await client.query('SELECT id,active_version_id FROM documents WHERE user_id=$1 AND id=ANY($2::uuid[]) FOR SHARE',[userId,documentIds]);
-    if(current.rowCount!==expected.size||sources.some(s=>!current.rows.some(d=>d.id===s.document_id&&d.active_version_id===s.version_id))){
+    if(current.rowCount!==expected.size||current.rows.some(d=>selectedVersions.get(d.id)!==d.active_version_id)||sources.some(s=>!current.rows.some(d=>d.id===s.document_id&&d.active_version_id===s.version_id))){
       await client.query('ROLLBACK');
       return {status:409,data:{error:'Selected documents changed; retry your question'}};
     }

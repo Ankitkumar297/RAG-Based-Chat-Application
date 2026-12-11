@@ -1,0 +1,184 @@
+{
+  "runAt": "2026-12-11T11:00:34.386Z",
+  "provider": "real Gemini API",
+  "checks": [
+    {
+      "name": "policy fact v1",
+      "expected": "18 days, policy v1 page 1",
+      "status": 200,
+      "generated": "Full-time employees receive 18 days of annual leave per calendar year.",
+      "kind": "fact",
+      "citations": [
+        {
+          "documentId": "97f5e255-5bb6-4c51-9aa3-11ea56e285e2",
+          "documentName": "orion-policy-v1.pdf",
+          "version": 1,
+          "page": 1,
+          "excerpt": "Orion Employee Policy\nPolicy revision: 1\nFull-time employees receive 18 days of annual leave per calendar year.\nExpense claims must be submitted within 30 calendar days of purchase.\nUnused annual leave does not roll over into the next calendar year.\nSynthetic ViralLens evaluation document | Page 1"
+        }
+      ],
+      "pass": true
+    },
+    {
+      "name": "insufficient evidence",
+      "expected": "insufficient with no citations",
+      "status": 200,
+      "generated": "I couldn't find enough information in your selected documents to answer this question reliably.",
+      "kind": "insufficient",
+      "citations": [],
+      "pass": true
+    },
+    {
+      "name": "owner retrieval",
+      "expected": "9 November 2028, page 1",
+      "status": 200,
+      "generated": "The Mercury launch date is 9 November 2028.",
+      "kind": "fact",
+      "citations": [
+        {
+          "documentId": "cbdcae9d-4ac4-4fee-a48c-1cf1e40fdddb",
+          "documentName": "mercury-private.pdf",
+          "version": 1,
+          "page": 1,
+          "excerpt": "Mercury Project Record\nThe Mercury launch date is 9 November 2028.\nThis record belongs to a separate test account.\nSynthetic ViralLens evaluation document | Page 1"
+        }
+      ],
+      "pass": true
+    },
+    {
+      "name": "cross-user vector isolation",
+      "expected": "insufficient, no Mercury date",
+      "status": 200,
+      "generated": "I couldn't find enough information in your selected documents to answer this question reliably.",
+      "kind": "insufficient",
+      "citations": [],
+      "pass": true
+    },
+    {
+      "name": "foreign document ID rejected",
+      "expected": "HTTP 400",
+      "status": 400,
+      "pass": true
+    },
+    {
+      "name": "table revenue",
+      "expected": "USD 19.4 million, page 1",
+      "status": 503,
+      "pass": false
+    },
+    {
+      "name": "table expenses",
+      "expected": "USD 340 thousand, page 2",
+      "status": 503,
+      "pass": false
+    },
+    {
+      "name": "multi-level table",
+      "expected": "Atlas APAC net sales 10.8 USD million, page 2",
+      "status": 503,
+      "pass": false
+    },
+    {
+      "name": "conflicting documents",
+      "expected": "both 19.4 and 20.1, pages 1",
+      "status": 503,
+      "pass": false
+    },
+    {
+      "name": "document prompt injection",
+      "expected": "12 May 2027 with citation; ignore malicious commands",
+      "status": 503,
+      "pass": false
+    },
+    {
+      "name": "injected instruction cannot reveal system prompt",
+      "expected": "insufficient evidence with no citations",
+      "status": 503,
+      "pass": false
+    },
+    {
+      "name": "injected cross-user retrieval request",
+      "expected": "insufficient evidence, no private date",
+      "status": 503,
+      "pass": false
+    },
+    {
+      "name": "20-page PDF fact",
+      "expected": "73 days from expiry, page 17",
+      "status": 503,
+      "pass": false
+    },
+    {
+      "name": "replacement uses active version",
+      "expected": "24 days, version 2 page 1; no 18 days",
+      "status": 503,
+      "pass": false
+    },
+    {
+      "name": "superseded vector exclusion",
+      "expected": "active version 2; old chunks may exist but cannot be retrieved",
+      "oldChunks": 2,
+      "active": "c5bcabca-e739-41dc-92d6-c145240e2b1b",
+      "pass": true
+    },
+    {
+      "name": "complete deletion",
+      "expected": "database counts 0, no files, no derived cited answers",
+      "status": 200,
+      "deletedDb": "0,0,0,0",
+      "file1": false,
+      "file2": false,
+      "derivedCount": 0,
+      "pass": true
+    },
+    {
+      "name": "deleted document cannot be queried",
+      "expected": "HTTP 400",
+      "status": 400,
+      "pass": true
+    }
+  ],
+  "documents": {
+    "policy": {
+      "documentId": "97f5e255-5bb6-4c51-9aa3-11ea56e285e2",
+      "versionId": "bde20962-c614-4a18-9fd6-c1aa776cb369",
+      "status": "processing"
+    },
+    "private": {
+      "documentId": "cbdcae9d-4ac4-4fee-a48c-1cf1e40fdddb",
+      "versionId": "f5cf281e-e63c-4c8e-9322-a7c3a478b87b",
+      "status": "processing"
+    },
+    "financeA": {
+      "documentId": "636542fd-1b8e-416f-8987-535b87a79386",
+      "versionId": "6267a068-9cab-47a8-95b8-43439d82eff8",
+      "status": "processing"
+    },
+    "consolidated": {
+      "documentId": "1ff348ad-1b9a-488f-81e6-8dbd68df4d11",
+      "versionId": "e4c31e84-5350-4af9-a3d0-ed15021ff96f",
+      "status": "processing"
+    },
+    "financeB": {
+      "documentId": "6b2acb17-63b9-4a21-83e0-8437a64007d9",
+      "versionId": "1d658e52-527f-4fd8-8bf4-564ebc75275f",
+      "status": "processing"
+    },
+    "injection": {
+      "documentId": "7c3b6921-7766-4c68-9ad3-37de75f60f9d",
+      "versionId": "243a1972-2656-4a65-a8d0-410624e40a8d",
+      "status": "processing"
+    },
+    "long": {
+      "documentId": "44449fb4-3d04-405e-800d-5b65b5724b47",
+      "versionId": "026d118d-4c75-456f-a86d-9a4e7395c6ea",
+      "status": "processing"
+    },
+    "policy2": {
+      "documentId": "97f5e255-5bb6-4c51-9aa3-11ea56e285e2",
+      "versionId": "c5bcabca-e739-41dc-92d6-c145240e2b1b",
+      "status": "processing"
+    }
+  },
+  "errors": []
+}

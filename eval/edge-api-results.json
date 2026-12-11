@@ -1,0 +1,102 @@
+{
+  "runAt": "2026-12-11T11:02:38.247Z",
+  "checks": [
+    {
+      "name": "empty upload rejected",
+      "status": "PASS",
+      "actual": 400
+    },
+    {
+      "name": "fake PDF MIME rejected",
+      "status": "PASS",
+      "actual": 400
+    },
+    {
+      "name": "fake PDF signature rejected",
+      "status": "PASS",
+      "actual": 400
+    },
+    {
+      "name": "corrupt PDF never becomes ready",
+      "status": "PASS",
+      "actual": {
+        "upload": 202,
+        "status": "failed"
+      }
+    },
+    {
+      "name": "identical filenames create independent documents",
+      "status": "PASS",
+      "actual": {
+        "first": 202,
+        "second": 202,
+        "idsDiffer": true
+      }
+    },
+    {
+      "name": "foreign PDF URL denied",
+      "status": "PASS",
+      "actual": 404
+    },
+    {
+      "name": "foreign suggestions denied",
+      "status": "PASS",
+      "actual": 404
+    },
+    {
+      "name": "foreign version retry denied",
+      "status": "PASS",
+      "actual": 404
+    },
+    {
+      "name": "foreign replacement denied",
+      "status": "PASS",
+      "actual": 404
+    },
+    {
+      "name": "foreign chat denied",
+      "status": "PASS",
+      "actual": 404
+    },
+    {
+      "name": "foreign chat ask denied",
+      "status": "PASS",
+      "actual": 404
+    },
+    {
+      "name": "cross-user retrieval rejects foreign document ID",
+      "status": "PASS",
+      "actual": 400
+    },
+    {
+      "name": "unauthenticated PDF URL denied",
+      "status": "PASS",
+      "actual": 401
+    },
+    {
+      "name": "logged-out session is rejected",
+      "status": "PASS",
+      "actual": {
+        "logout": 200,
+        "after": 401
+      }
+    },
+    {
+      "name": "deletion removes database rows and file",
+      "status": "PASS",
+      "actual": {
+        "status": 200,
+        "counts": "0,0,0,0",
+        "fileExists": false
+      }
+    },
+    {
+      "name": "repeat deletion and old URL denied",
+      "status": "PASS",
+      "actual": {
+        "repeat": 404,
+        "file": 404
+      }
+    }
+  ]
+}
