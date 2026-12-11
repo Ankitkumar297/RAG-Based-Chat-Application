@@ -10,3 +10,4 @@ tmp/
 eval/external/
 ocr-cache/
 eng.traineddata
+.model-cache/

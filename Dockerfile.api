@@ -4,6 +4,8 @@ COPY package*.json ./
 COPY apps/api/package.json apps/api/package.json
 COPY apps/web/package.json apps/web/package.json
 RUN npm install
+ENV LOCAL_EMBED_CACHE_DIR=/app/model-cache LOCAL_EMBED_OFFLINE=1
+RUN node --input-type=module -e "import {pipeline,env} from '@huggingface/transformers'; env.cacheDir='/app/model-cache'; await pipeline('feature-extraction','Xenova/all-MiniLM-L6-v2',{dtype:'q8'});"
 COPY apps/api apps/api
 RUN npm run build -w apps/api
 CMD ["npm","run","start","-w","apps/api"]

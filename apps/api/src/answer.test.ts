@@ -1,11 +1,22 @@
 import {describe,it,expect,vi} from 'vitest';
 import {answerQuestion} from './answer.js';
+import {AIProviderError} from './ai.js';
 import type {Source} from './retrieval.js';
 
 const source:Source={id:'chunk-1',version_id:'version-1',document_id:'document-1',name:'policy.pdf',version:1,page:1,content:'Annual leave is 18 days.',score:1};
 function deferred<T>(){let resolve!:(value:T)=>void;const promise=new Promise<T>(r=>{resolve=r});return {promise,resolve}}
 
 describe('answer race boundary',()=>{
+  it('uses a separate local vector space when Gemini query embedding is exhausted',async()=>{
+    const ensureLocal=vi.fn(async()=>{});
+    const retrieve=vi.fn(async()=>[source]);
+    const client={query:vi.fn(async(sql:string)=>sql.includes('FOR SHARE')?{rowCount:1,rows:[{id:'document-1',active_version_id:'version-1'}]}:{rows:[{id:'message-1'}]}),release:vi.fn()};
+    const pool={query:async()=>({rowCount:1,rows:[{id:'document-1'}]}),connect:async()=>client};
+    const response=await answerQuestion({pool:pool as any,embed:async()=>{throw new AIProviderError('quota',429)},embedLocal:async()=>Array(384).fill(1),ensureLocal,hasCompleteGemini:async()=>true,retrieve,generate:async()=>({answer:'18 days',citations:[0],kind:'fact',provider:'groq'}),verify:async()=>true},'user-1','chat-1','How much leave?',['document-1']);
+    expect(response).toMatchObject({status:200,data:{provider:'groq',embeddingModel:'Xenova/all-MiniLM-L6-v2@q8'}});
+    expect(ensureLocal).toHaveBeenCalledWith('user-1',['document-1'],undefined);
+    expect(retrieve).toHaveBeenCalledWith('user-1',['document-1'],'How much leave?',Array(384).fill(1),'local');
+  });
   it('does not persist an answer after its request deadline',async()=>{
     const controller=new AbortController();
     const client={query:vi.fn(async()=>{throw Error('timed-out answer was persisted')}),release:vi.fn()};

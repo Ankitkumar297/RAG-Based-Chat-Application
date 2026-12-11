@@ -19,6 +19,10 @@ services:
       DATABASE_URL: postgres://virallens:virallens@db:5432/virallens
       UPLOAD_DIR: /data/uploads
       OCR_CACHE_DIR: /data/uploads/ocr-cache
+      LOCAL_EMBED_CACHE_DIR: /app/model-cache
+      LOCAL_EMBED_OFFLINE: "1"
+      COHERE_TRIAL_KEY_CONFIRMED: ${COHERE_TRIAL_KEY_CONFIRMED:-false}
+      NVIDIA_TRIAL_EVAL: ${NVIDIA_TRIAL_EVAL:-false}
       NODE_ENV: production
     volumes:
       - uploads:/data/uploads

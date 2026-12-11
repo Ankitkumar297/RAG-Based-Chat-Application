@@ -1,5 +1,6 @@
 CREATE EXTENSION IF NOT EXISTS vector;
 CREATE TABLE IF NOT EXISTS users(id uuid PRIMARY KEY DEFAULT gen_random_uuid(),email text NOT NULL UNIQUE,password_hash text NOT NULL,created_at timestamptz NOT NULL DEFAULT now());
+ALTER TABLE users ADD COLUMN IF NOT EXISTS allow_external_ai boolean NOT NULL DEFAULT false;
 CREATE TABLE IF NOT EXISTS sessions(id uuid PRIMARY KEY DEFAULT gen_random_uuid(),user_id uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,token_hash text NOT NULL UNIQUE,expires_at timestamptz NOT NULL);
 CREATE TABLE IF NOT EXISTS documents(id uuid PRIMARY KEY DEFAULT gen_random_uuid(),user_id uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,name text NOT NULL,active_version_id uuid,created_at timestamptz NOT NULL DEFAULT now());
 CREATE TABLE IF NOT EXISTS document_versions(id uuid PRIMARY KEY DEFAULT gen_random_uuid(),document_id uuid NOT NULL REFERENCES documents(id) ON DELETE CASCADE,version integer NOT NULL,status text NOT NULL DEFAULT 'processing',error text,file_path text NOT NULL,page_count integer,created_at timestamptz NOT NULL DEFAULT now(),UNIQUE(document_id,version));
@@ -10,6 +11,13 @@ CREATE TABLE IF NOT EXISTS chunks(id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
 CREATE INDEX IF NOT EXISTS chunks_search_idx ON chunks USING gin(search);
 CREATE INDEX IF NOT EXISTS chunks_version_idx ON chunks(version_id);
 CREATE UNIQUE INDEX IF NOT EXISTS chunks_version_page_ordinal_idx ON chunks(version_id,page,ordinal);
+ALTER TABLE chunks ALTER COLUMN embedding DROP NOT NULL;
+ALTER TABLE chunks ADD COLUMN IF NOT EXISTS embedding_model text NOT NULL DEFAULT 'gemini-embedding-001';
+CREATE TABLE IF NOT EXISTS chunk_local_embeddings(chunk_id uuid PRIMARY KEY REFERENCES chunks(id) ON DELETE CASCADE,model text NOT NULL,embedding vector(384) NOT NULL);
+CREATE INDEX IF NOT EXISTS chunk_local_embeddings_model_idx ON chunk_local_embeddings(model);
 CREATE TABLE IF NOT EXISTS chats(id uuid PRIMARY KEY DEFAULT gen_random_uuid(),user_id uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,title text NOT NULL DEFAULT 'New chat',created_at timestamptz NOT NULL DEFAULT now());
 CREATE TABLE IF NOT EXISTS messages(id uuid PRIMARY KEY DEFAULT gen_random_uuid(),chat_id uuid NOT NULL REFERENCES chats(id) ON DELETE CASCADE,role text NOT NULL,content text NOT NULL,created_at timestamptz NOT NULL DEFAULT now());
+ALTER TABLE messages ADD COLUMN IF NOT EXISTS provider text;
+ALTER TABLE messages ADD COLUMN IF NOT EXISTS model text;
+ALTER TABLE messages ADD COLUMN IF NOT EXISTS embedding_model text;
 CREATE TABLE IF NOT EXISTS citations(id uuid PRIMARY KEY DEFAULT gen_random_uuid(),message_id uuid NOT NULL REFERENCES messages(id) ON DELETE CASCADE,chunk_id uuid REFERENCES chunks(id) ON DELETE CASCADE,document_id uuid REFERENCES documents(id) ON DELETE CASCADE,version integer NOT NULL,page integer NOT NULL,excerpt text NOT NULL);

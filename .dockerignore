@@ -12,3 +12,6 @@ coverage
 eval
 scripts
 tmp
+.model-cache
+**/eng.traineddata
+**/ocr-cache
