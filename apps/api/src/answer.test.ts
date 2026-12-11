@@ -6,6 +6,13 @@ const source:Source={id:'chunk-1',version_id:'version-1',document_id:'document-1
 function deferred<T>(){let resolve!:(value:T)=>void;const promise=new Promise<T>(r=>{resolve=r});return {promise,resolve}}
 
 describe('answer race boundary',()=>{
+  it('does not persist an answer after its request deadline',async()=>{
+    const controller=new AbortController();
+    const client={query:vi.fn(async()=>{throw Error('timed-out answer was persisted')}),release:vi.fn()};
+    const pool={query:async()=>({rowCount:1,rows:[{id:'document-1'}]}),connect:vi.fn(async()=>client)};
+    await expect(answerQuestion({pool:pool as any,embed:async()=>{controller.abort();return [1]},retrieve:async()=>[source],generate:async()=>({answer:'18 days',citations:[0],kind:'fact'}),verify:async()=>true},'user-1','chat-1','How much leave?',['document-1'],controller.signal)).rejects.toThrow('timed out');
+    expect(pool.connect).not.toHaveBeenCalled();
+  });
   for(const change of ['replacement','deletion'] as const){
     it(`returns 409 without saving when ${change} completes during generation`,async()=>{
       const gate=deferred<void>();const entered=deferred<void>();
