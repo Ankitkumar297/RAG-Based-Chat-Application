@@ -1,5 +1,17 @@
 # ViralLens — Chat With Your Documents
 
+## Project overview
+
+ViralLens is a local, reviewer-runnable document intelligence application for people who need answers traceable to their own PDF pages. It is an assessment project, not a hosted production service. The six core expectations are evidence-backed answers, private user data, safe document replacement, long-PDF and table handling, guidance on unknown documents with prompt-injection resistance, and application-controlled deletion.
+
+## Core features and technology stack
+
+Account signup/login/logout, private chat history, multi-PDF upload, processing status, active-version replacement, deletion, page citations, source preview, summaries, suggested questions, and multi-document comparison are implemented. The stack is TypeScript throughout, with Next.js, Tailwind CSS, Express.js, PostgreSQL, pgvector, and Docker Compose. Gemini is the primary generation and embedding provider. Consent-gated generation adapters cover Groq, OpenRouter, Cloudflare Workers AI, Cohere, restricted NVIDIA trial evaluation, and optional local Ollama. A separate local MiniLM vector index handles Gemini embedding failures without mixing vector spaces.
+
+## Quick start
+
+Prerequisites: Docker Desktop or Docker Engine with Compose, internet access for the first image build, and a Gemini API key from [Google AI Studio](https://aistudio.google.com/app/apikey). Copy `.env.example` to `.env`, set `GEMINI_API_KEY`, then run `docker compose up --build`. Open [http://localhost:3000](http://localhost:3000); the proxied health route is [http://localhost:3000/api/health](http://localhost:3000/api/health). Use `docker compose down` to stop while retaining the named data volumes. Do not run `docker compose down -v` if you want to preserve documents and chats. Check `docker compose ps` and `docker compose logs api web db` when startup fails. Port 3000 must be free. Optional provider keys remain backend-only and are listed in `.env.example`; external fallback requires per-account consent.
+
 The latest focused verification, observed failures, and remaining manual checks are in [EDGE_CASE_REPORT.md](EDGE_CASE_REPORT.md). It covers disposable-account isolation, browser upload/replacement/deletion, live citations, a 56-page public report, OCR, recovery, and concurrent operations. The report also preserves nine bounded provider errors after Gemini quota exhaustion in a consent-off run. External document transfer remains disabled for new accounts until the user enables fallback consent.
 
 ViralLens is a TypeScript document chat application. Users can register, upload PDF files, select several documents, ask questions, inspect cited passages and source pages, replace documents, and delete documents. The backend uses Express, PostgreSQL with pgvector, Gemini embeddings and generation; the frontend uses Next.js and Tailwind CSS.
@@ -12,15 +24,25 @@ ViralLens is a TypeScript document chat application. Users can register, upload 
 
 Docker Compose starts PostgreSQL, the API (which runs the schema migration on startup), and the frontend. Database and uploaded PDFs use persistent Docker volumes. Health checks gate frontend startup. The Docker path requires Docker Desktop and a working Gemini API key. Local development requires Node.js 24 and PostgreSQL 17 with pgvector; run `npm install`, `npm run dev -w apps/api`, and `npm run dev -w apps/web` in separate terminals.
 
-## Architecture
+For a clean-start check, an isolated `virallensreview` Compose project was built with fresh volumes. PostgreSQL and the API became healthy, nine public tables were created by migration, `/api/health` returned 200, and `node scripts/smoke.mjs` passed. The disposable review volumes were removed; the original local stack and data-backed volumes were restored. This verifies local Compose startup, not a hosted deployment.
+
+## System architecture
 
 ```mermaid
 flowchart LR
-  Browser --> Next[Next.js frontend]
-  Next --> API[Express API]
-  API --> DB[(PostgreSQL + pgvector)]
-  API --> Files[(Private PDF volume)]
-  API --> Gemini[Gemini embedding and generation]
+  Browser --> Next[Next.js and Tailwind UI]
+  Next -->|session cookie and same-origin proxy| API[Express API]
+  API -->|authentication and ownership| DB[(PostgreSQL + pgvector)]
+  API --> PDF[PDF.js extraction and OCR]
+  PDF --> Files[(Private PDF volume)]
+  PDF --> Embed[Gemini or local MiniLM embeddings]
+  Embed --> DB
+  API --> Retrieve[User and active-version scoped retrieval]
+  Retrieve --> DB
+  Retrieve --> Generate[Gemini-first generation and permitted fallback]
+  Generate --> Verify[Citation and grounding validation]
+  Verify --> DB
+  Verify --> Next
 ```
 
 The schema is in `apps/api/sql/001_init.sql`. Users own documents and chats. Documents have versions with their original filenames; chunks point to a specific version. The active version pointer determines retrieval eligibility. Citations point to chunks, versions, document IDs and pages. Sessions are opaque random tokens stored as SHA-256 hashes in the database and sent in HTTP-only cookies. Passwords use Argon2id.
@@ -29,7 +51,7 @@ The schema is in `apps/api/sql/001_init.sql`. Users own documents and chats. Doc
 
 `/auth/signup`, `/auth/login`, `/auth/logout`, `/auth/me`; `/documents` for list, upload and delete; `/documents/:id/versions/:versionId/file` for private PDF viewing; `/chats` for list and create; `/chats/:id` for history; `/chats/:id/ask` for questions. Uploads use multipart field `file` and optional `documentId` for replacement. Questions use `{question, documentIds}`.
 
-## RAG and trust boundaries
+## RAG pipeline and document lifecycle
 
 PDF.js extracts text page by page. Content is grouped by approximate visual row, preserving a line's reading order and separating cells with `|`. Chunks remain page specific, around 1,400 characters with overlap. Gemini creates 768 dimensional embeddings in batches of eight. Retrieval takes up to six semantic and six keyword candidates, merges them with reciprocal rank scoring, and sends at most eight passages to generation. Both candidate queries are scoped in SQL to the authenticated user and active versions. The answer model returns schema-constrained JSON with passage indices, which the API validates against retrieved passages before storing citations. Unsupported citation indices produce an insufficient-evidence response; malformed provider output returns an error. Full retrieved chunks are retained in citation excerpts so the supporting line is not cut off. The original private PDF opens at the cited page.
 
@@ -37,17 +59,27 @@ Document text is treated as untrusted data in a separate prompt section and has 
 
 Gemini receives extracted passages and questions to process and may retain data according to Google's applicable terms. The application makes no claim of zero retention. Docker backups and provider data must be managed separately.
 
-## Security and limits
+## Privacy, security, and limits
 
 All protected routes authenticate the session; document, chat and file routes check ownership. SQL parameters prevent injection. PDFs require the correct MIME type and `%PDF-` signature. Uploads are limited to 20 MB and 300 pages by default. Filenames are never used as storage paths. Helmet, exact-origin CORS, same-site cookies, rate limiting and input validation are enabled. Production deployments need HTTPS termination, a private database, durable backup policy, strict network controls and operational monitoring.
 
 PDF.js extraction is imperfect for complex tables and multi-column layouts. Image-only pages use English Tesseract.js OCR after PDF.js rendering; OCR results preserve PDF page numbers. OCR is limited to 40 pages by default and can misread poor scans, handwriting, and tables. Processing state and original PDF files persist. API startup resumes interrupted versions, and failed versions can be retried without duplicate stored chunks. Batching and bounded backoff helped a 56-page, 102-chunk public report succeed after an initial Gemini 429, but provider quotas can still delay or fail large uploads. A same-origin Next.js route handler forwards uploads and long-running questions to Express; the former rewrite timed out after roughly 30 seconds. A 12,438,263-byte PDF upload passed through the new handler. A separate Gemini check tests each factual answer against cited passages and falls back to insufficient evidence when it rejects support. This model judgement is fallible and cannot prove every claim. These are the largest product risks.
 
-Alternatives considered: an external vector database would add operational complexity; pgvector keeps ownership joins and version filtering in one transactional store. Session cookies were chosen over browser-stored JWTs to reduce token exposure. A separate distributed queue, stronger table extraction, formal claim verification, and reliable source-coordinate highlighting remain future improvements.
+## Technical decisions and trade-offs
+
+PostgreSQL/pgvector keeps ownership joins, vectors, and version activation in one transactional store; a separate vector service would scale independently but introduce another authorization and synchronization boundary. Server-side sessions reduce exposure compared with browser-stored JWTs but require a database lookup. PDF.js enables TypeScript page-aware extraction but its row reconstruction is heuristic for dense tables and multiple columns. The separate Gemini and local vector indexes preserve embedding-space correctness at the cost of extra storage and potentially different rankings. Persisted version jobs recover after API restarts without a queue service, but a distributed worker fleet would scale better.
+
+## What was intentionally not built
+
+A hosted deployment, distributed job queue, database row-level security, reliable text-coordinate highlighting inside original PDFs, formal claim entailment, and a full automated Playwright suite were outside this assessment's scope. The app offers cited excerpts and page navigation. `DEMO.md` is a recording script; no demo video is claimed.
+
+## Biggest product risks
+
+Model-based citation checking can still accept misleading answers. Complex tables and poor scans may lose row/column meaning. Free-tier quotas and provider outages can return bounded errors. Third-party providers and backups may retain data after application deletion. Concurrent operations are guarded in tested races, but heavier distributed workloads and deletion during active indexing require more validation. Production hosting would need HTTPS termination, network isolation, monitoring, backup controls, and a formal privacy policy.
 
 ## Verification
 
-Run `npm run build`, `npm test`, `npm run lint`, and `node scripts/smoke.mjs` after starting Compose. Live evaluation uses `uv run --no-project --with reportlab --with pypdf python eval/generate_fixtures.py`, `node scripts/rag-eval.mjs`, and `uv run --no-project --with pypdf python eval/verify_sources.py`. `node scripts/public-pdf-eval.mjs` downloads and tests the public [UNICEF Annual Report 2024](https://www.unicef.org/media/172241/file/unicef-annual-report-2024-en.pdf); that file is ignored by Git. `node scripts/concurrency-eval.mjs` tests four simultaneous replacements, active-version retrieval, and concurrent upload/deletion. Across 10–11 December 2026, the recorded runs passed 18 unit tests, 17/17 synthetic live checks, 2/2 public-report checks, 12/12 source-page marker checks, concurrency evaluation, lint, both production builds, and an audit with 0 reported vulnerabilities. Exact results and limitations are in `REQUIREMENTS.md`.
+After startup, run `npm ci`, `npm test`, `npm run lint`, `npm run build`, and `node scripts/smoke.mjs`. Live scripts under `scripts/` create disposable accounts and consume provider quota. The final focused pass recorded 42 passing checks, including 7/7 targeted live RAG answers and 2/2 results from the public [UNICEF Annual Report 2024](https://www.unicef.org/media/172241/file/unicef-annual-report-2024-en.pdf). A broader consent-off rerun passed 8/17 before Gemini quota caused nine bounded HTTP 503 responses. The final unit suite passed 26/26, lint and both production builds passed, and `npm audit` reported zero vulnerabilities. The exact answers, citations, failed cases, and untested scenarios are in [EDGE_CASE_REPORT.md](EDGE_CASE_REPORT.md) and `REQUIREMENTS.md`.
 
 
 ## New document guidance and recovery
@@ -62,7 +94,7 @@ Latest evidence and limitations are in REQUIREMENTS.md. The live image-only PDF 
 
 Gemini embedding and generation have separate quotas. If Gemini reports an exhausted daily embedding quota, chat and summaries now return HTTP 429 promptly with the provider's approximate retry time. The browser restores the question and shows that message. This does not bypass embedding or substitute an unrelated vector. Transient provider failures get at most one retry within a 30-second provider-call budget. Answer requests have a 65-second API deadline; the Next.js proxy and browser use 70- and 75-second deadlines. An aborted answer is checked before its save transaction so it cannot persist after timeout. Suggested questions use generation only and can work while embedding quota is exhausted.
 
-On 11 December 2026 the configured key had exhausted its `gemini-embedding-001` free-tier daily request quota. Existing indexed PDFs remained ready, but new questions could not obtain query embeddings. The generation model was reachable. See REQUIREMENTS.md for the observed browser responses and direct generation checks on the two named PDFs. Normal end-to-end chat answers must be rerun when the embedding quota resets or a key with available quota is configured.
+On 11 December 2026 the configured key exhausted its `gemini-embedding-001` free-tier daily quota. Existing PDFs remained ready but new questions initially could not obtain Gemini query embeddings. Later local-vector fallback and renewed provider availability allowed end-to-end browser and API answers. See `REQUIREMENTS.md` for the original failure and subsequent verified corrections.
 
 ## Local embeddings and generation fallback (11 December 2026)
 

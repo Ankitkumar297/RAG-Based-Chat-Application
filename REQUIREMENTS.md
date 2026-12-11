@@ -1,5 +1,20 @@
 # ViralLens assessment audit
 
+## Six user expectations — submission traceability
+
+| Expectation | Implementation | Verification and actual result | Remaining limit |
+|---|---|---|---|
+| Accurate answers and citations | `apps/api/src/answer.ts`, `ai.ts`, `retrieval.ts`; source panel in `apps/web/app/app/page.tsx` | Targeted live RAG 7/7; current public report 2/2 with PDF p45 excerpts; 26/26 unit tests | Model verifier is fallible; advanced table layouts untested |
+| Private multi-user data | Auth and owner checks in `apps/api/src/index.ts`; user/active-version joins in `retrieval.ts` | `scripts/edge-api-eval.mjs` 16/16, including foreign document/chat/file/version/suggestion denial; live cross-user question returned insufficiency | No database row-level security or independent penetration test |
+| Current versions only | `index.ts` version locking/activation; `answer.ts` final all-selected-version check | Four concurrent replacements accepted; v5 active and cited; deterministic replacement/deletion tests returned 409 without save | Wider distributed race matrix untested |
+| Long PDFs and tables | `pdf.ts` page-aware extraction/OCR/chunking; batched embeddings in `index.ts` | 56-page UNICEF report 2/2; financial conflict and 0.7m calculation cited two reports; image-only OCR answer passed | Merged cells, multi-column pages, mixed/poor scans need review |
+| Unknown contents and untrusted PDFs | Summary/suggestion routes and guarded prompts in `ai.ts`; chat UI | Cited summary and three generated questions passed; injected-secret question returned insufficiency | Prompt injection defense is not absolute |
+| Complete application-controlled deletion | Transactional cascade and file unlink in `index.ts`; private volume | Edge API counts `0,0,0,0`, file absent, old URL 404; browser confirmed disposable deletion | Provider logs, backups, retained uncited chat content, and failed unlink need separate handling |
+
+Mandatory stack and submission: TypeScript, Next.js, Tailwind, Express, PostgreSQL/pgvector, migration, Docker Compose, tests, `AGENTS.md`, `AI_USAGE.md`, `AI_PROMPTS.md`, `DEMO.md`, and the reviewer README are present. `docker compose config --quiet` passed. No deployed URL or recorded demo is claimed. The original assessment was supplied as pasted text; its PDF was unavailable for a visual audit.
+
+Submission preparation verified a separate clean Compose project with new named volumes using `docker compose -p virallensreview up --build -d`. Database and API health checks passed, migration created nine public tables, `/api/health` returned HTTP 200, and `scripts/smoke.mjs` passed. Only the disposable review project and its volumes were removed; the original project was restarted with its existing data volumes. `AI_PROMPTS.md` links the verbatim available prompt attachments and labels summaries.
+
 ## Final edge-case pass — 11 December 2026
 
 The current edge-case audit is [EDGE_CASE_REPORT.md](EDGE_CASE_REPORT.md). It records 42 passing discrete checks across focused API, live RAG, concurrency, OCR, durability, public-PDF, browser, and fallback evaluations. A broad consent-off RAG rerun passed 8/17, then returned bounded HTTP 503 for nine questions after Gemini HTTP 429; `eval/results-edge-quota.json` preserves those failures. A separate consent-enabled targeted run passed 7/7 with real Gemini calls (`eval/edge-rag-results.json`). The current 56-page UNICEF rerun passed 2/2 (`eval/public-results.json`). These finite checks do not establish universal accuracy or security.

@@ -1,5 +1,17 @@
 # AI usage record
 
+## Development setup and human direction
+
+The user supplied the assessment, steering prompts, a Gemini key in an ignored local `.env`, and explicit constraints to preserve working functionality and report actual tests. Codex wrote implementation, tests, and documentation; the user identified the indefinite chat spinner and authorized third-party fallback consent. Compiler, unit, API, browser, source-page, and live-provider results were used to challenge generated code. No independent human code review is claimed. The available prompt record is [AI_PROMPTS.md](AI_PROMPTS.md), including verbatim initial and final attachments.
+
+### Genuine mistake: UNICEF expenditure retrieval
+
+An AI-assisted retrieval implementation relied too heavily on semantic ranking and missed the page-45 “US$8,099 million” expenditure line even though the PDF contained it. The live public evaluation recorded revenue passing but expenditure returning insufficient evidence in `eval/public-results-before-retrieval-fix.json`. The retrieval query was changed to merge semantic and keyword candidates with reciprocal-rank scoring in `apps/api/src/retrieval.ts` (correction history includes `1626b44`). The later `eval/public-results.json` run answered **US$8,099 million** and cited PDF page 45; the final edge-case pass reran the 56-page report and again passed 2/2. This is a finite regression, not a guarantee for all tables.
+
+### Genuine mistake: concurrent version allocation
+
+The AI-assisted upload route calculated `max(version)+1` without locking the parent document. Four simultaneous replacement requests produced two HTTP 500 errors from duplicate version numbers. Concurrency evaluation exposed the race. The route now locks the owned document row before allocating a version and cleans up a file if the transaction fails (`1113775`). The rerun accepted four replacements with unique versions 2–5, made version 5 active, and a real answer cited only version 5. `scripts/concurrency-eval.mjs` was run again in the final edge-case pass and passed 6/6 checks.
+
 ## Final edge-case correction — 11 December 2026
 
 The AI-assisted answer transaction checked retrieved source versions before saving, but overlooked a selected document that contributed no retrieved source. If that document changed during generation, the answer could be persisted without recognizing the changed selection. A new deterministic test reproduced the gap; the transaction now compares all selected active versions under its final lock and returns 409 without inserting messages. The AI-assisted redesigned chat also allowed a late answer to append to a different open conversation and relied on React state alone to suppress rapid duplicate Send events. Synchronous navigation and send guards were added. Aside browser upload, replacement and deletion worked, but its Playwright-compatible API lacks `page.route`, so a deterministic browser regression for the navigation race is still outstanding. The prior broad Gemini evaluation was rerun and hit quota after eight passing checks; nine bounded failures were retained as `eval/results-edge-quota.json`, not described as passing results.
