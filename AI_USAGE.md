@@ -1,5 +1,9 @@
 # AI usage record
 
+## Final edge-case correction — 11 December 2026
+
+The AI-assisted answer transaction checked retrieved source versions before saving, but overlooked a selected document that contributed no retrieved source. If that document changed during generation, the answer could be persisted without recognizing the changed selection. A new deterministic test reproduced the gap; the transaction now compares all selected active versions under its final lock and returns 409 without inserting messages. The AI-assisted redesigned chat also allowed a late answer to append to a different open conversation and relied on React state alone to suppress rapid duplicate Send events. Synchronous navigation and send guards were added. Aside browser upload, replacement and deletion worked, but its Playwright-compatible API lacks `page.route`, so a deterministic browser regression for the navigation race is still outstanding. The prior broad Gemini evaluation was rerun and hit quota after eight passing checks; nine bounded failures were retained as `eval/results-edge-quota.json`, not described as passing results.
+
 OpenAI Codex (GPT-6) was used to implement this repository from the user supplied assessment prompt, beginning “# ViralLens Take-Home Assessment — Chat With Your Documents”. The full prompt is in the user supplied attachment and asks for a TypeScript Next.js/Express RAG application, security, versioning, deletion, testing, documentation and demo preparation.
 
 Main development instructions: implement a genuine page-aware RAG pipeline; enforce user isolation in SQL; validate citations; make replacement atomic; avoid false test claims. AI generated the initial code and documentation. Code was reviewed during implementation and checked with compiler/build commands when available. No independent human review is claimed.

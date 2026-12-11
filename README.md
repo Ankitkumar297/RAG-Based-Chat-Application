@@ -1,5 +1,7 @@
 # ViralLens — Chat With Your Documents
 
+The latest focused verification, observed failures, and remaining manual checks are in [EDGE_CASE_REPORT.md](EDGE_CASE_REPORT.md). It covers disposable-account isolation, browser upload/replacement/deletion, live citations, a 56-page public report, OCR, recovery, and concurrent operations. The report also preserves nine bounded provider errors after Gemini quota exhaustion in a consent-off run. External document transfer remains disabled for new accounts until the user enables fallback consent.
+
 ViralLens is a TypeScript document chat application. Users can register, upload PDF files, select several documents, ask questions, inspect cited passages and source pages, replace documents, and delete documents. The backend uses Express, PostgreSQL with pgvector, Gemini embeddings and generation; the frontend uses Next.js and Tailwind CSS.
 
 ## Start

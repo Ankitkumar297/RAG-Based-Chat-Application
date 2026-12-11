@@ -1,5 +1,11 @@
 # ViralLens assessment audit
 
+## Final edge-case pass — 11 December 2026
+
+The current edge-case audit is [EDGE_CASE_REPORT.md](EDGE_CASE_REPORT.md). It records 42 passing discrete checks across focused API, live RAG, concurrency, OCR, durability, public-PDF, browser, and fallback evaluations. A broad consent-off RAG rerun passed 8/17, then returned bounded HTTP 503 for nine questions after Gemini HTTP 429; `eval/results-edge-quota.json` preserves those failures. A separate consent-enabled targeted run passed 7/7 with real Gemini calls (`eval/edge-rag-results.json`). The current 56-page UNICEF rerun passed 2/2 (`eval/public-results.json`). These finite checks do not establish universal accuracy or security.
+
+Two confirmed race bugs were fixed: the final answer transaction now checks every selected document's starting active version, even when retrieval omitted a document, and the frontend guards against a late answer appearing in another conversation or rapid duplicate Send events. The backend race has a deterministic regression test. Aside does not implement request interception, so a deterministic browser chat-switch regression remains pending. Upload, replacement, confirmed deletion, a cited answer, and generated questions were observed in the redesigned browser UI using automated file upload.
+
 Evidence was collected on 10–11 December 2026 against the running Docker Compose stack. The Gemini key stayed in the ignored `.env` file. Exact machine-readable outputs are `eval/results.json` (synthetic PDFs) and `eval/public-results.json` (the public UNICEF report). Earlier failed runs are retained under `eval/results-before-*.json`, `eval/results-initial.json`, and `eval/public-results-*.json` as correction evidence; they are not passing results. The original assessment was supplied as a pasted-text attachment in this workspace; an original assessment PDF was not available to inspect. Its 21 numbered sections were audited below.
 
 ## Real provider and RAG pipeline
