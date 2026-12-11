@@ -1,0 +1,4 @@
+'use client';
+import {useEffect,useState} from 'react';
+import {Moon,Sun} from 'lucide-react';
+export default function ThemeToggle(){const[dark,setDark]=useState(false);useEffect(()=>{const saved=localStorage.getItem('virallens-theme');const value=saved==='dark'||(!saved&&window.matchMedia('(prefers-color-scheme: dark)').matches);setDark(value);document.documentElement.classList.toggle('dark',value)},[]);function toggle(){const value=!dark;setDark(value);document.documentElement.classList.toggle('dark',value);localStorage.setItem('virallens-theme',value?'dark':'light')}return <button type="button" onClick={toggle} title={dark?'Use light theme':'Use dark theme'} aria-label={dark?'Use light theme':'Use dark theme'} className="flex h-9 w-9 items-center justify-center rounded-lg border line muted hover:bg-[var(--subtle)] hover:text-[var(--text)]">{dark?<Sun size={16}/>:<Moon size={16}/>}</button>}
