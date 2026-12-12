@@ -2,7 +2,7 @@
 
 ## Project overview
 
-ViralLens is a local, reviewer-runnable document intelligence application for people who need answers traceable to their own PDF pages. It is an assessment project, not a hosted production service. The six core expectations are evidence-backed answers, private user data, safe document replacement, long-PDF and table handling, guidance on unknown documents with prompt-injection resistance, and application-controlled deletion.
+ViralLens is a reviewer-runnable document intelligence application for people who need answers traceable to their own PDF pages. A free-tier HTTPS deployment is available for assessment testing; local Docker Compose remains the most reliable way to run it. The six core expectations are evidence-backed answers, private user data, safe document replacement, long-PDF and table handling, guidance on unknown documents with prompt-injection resistance, and application-controlled deletion.
 
 ## Core features and technology stack
 
@@ -13,6 +13,18 @@ Account signup/login/logout, private chat history, multi-PDF upload, processing 
 Prerequisites: Docker Desktop or Docker Engine with Compose, internet access for the first image build, and a Gemini API key from [Google AI Studio](https://aistudio.google.com/app/apikey). Copy `.env.example` to `.env`, set `GEMINI_API_KEY`, then run `docker compose up --build`. Open [http://localhost:3000](http://localhost:3000); the proxied health route is [http://localhost:3000/api/health](http://localhost:3000/api/health). Use `docker compose down` to stop while retaining the named data volumes. Do not run `docker compose down -v` if you want to preserve documents and chats. Check `docker compose ps` and `docker compose logs api web db` when startup fails. Port 3000 must be free. Optional provider keys remain backend-only and are listed in `.env.example`; external fallback requires per-account consent.
 
 The latest focused verification, observed failures, and remaining manual checks are in [EDGE_CASE_REPORT.md](EDGE_CASE_REPORT.md). It covers disposable-account isolation, browser upload/replacement/deletion, live citations, a 56-page public report, OCR, recovery, and concurrent operations. The report also preserves nine bounded provider errors after Gemini quota exhaustion in a consent-off run. External document transfer remains disabled for new accounts until the user enables fallback consent.
+
+## Live assessment deployment (12 December 2026)
+
+- App: [ViralLens HTTPS workspace](https://virallens-ankit-kumars-projects-e928b460.vercel.app/)
+- API: [Render health endpoint](https://virallens-api-4omy.onrender.com/health)
+- Source: [GitHub repository](https://github.com/Ankitkumar297/RAG-Based-Chat-Application)
+
+Next.js runs on Vercel and forwards same-origin `/api` requests to the Express Docker service on Render. A separate Neon PostgreSQL 17 project hosts pgvector data and private PDF bytes. Production sets `DOCUMENT_STORAGE=database`, so document files survive Render restarts and are removed in the same database transaction as document versions. Local Compose continues using its private upload volume. The Render service is the $0 Free 0.1 CPU/512 MB plan; Vercel and Neon are on free plans. No paid resources were enabled. Neon Free's 1 GB project storage includes PDFs and vectors. Render can sleep after 15 idle minutes, takes time to wake, and can suspend a free service for excess outbound traffic. These limits make this an assessment deployment, not an availability or backup guarantee. [Render free limits](https://render.com/docs/free), [Neon free storage](https://neon.com/blog/neon-free-plan-1-gb-per-project).
+
+Deployment steps: create a separate Neon project with PostgreSQL and pgvector, create a Render Docker web service from `Dockerfile.api` on the Free plan, and set backend-only `DATABASE_URL`, `GEMINI_API_KEY`, `DOCUMENT_STORAGE=database`, `WEB_ORIGIN` to the exact Vercel HTTPS origin, and `NODE_ENV=production`. Set `LOCAL_EMBED_OFFLINE=1`, `LOCAL_EMBED_CACHE_DIR=/app/model-cache`, `OCR_CACHE_DIR=/tmp/ocr-cache`, and the documented upload/OCR limits. The API migrates the schema at startup. Create a Vercel Next.js project with root directory `apps/web` and `API_INTERNAL_URL` set to the Render HTTPS URL. Keep optional provider keys on Render only; each account must opt in before external fallback receives retrieved passages. The deployment does not migrate local user data. Never import the local `.env` wholesale because its Compose database URL and origins differ.
+
+Public verification used only disposable accounts and synthetic PDFs: browser signup/login/logout, upload, Gemini policy answer (18 days, v1 p1), cited summary (v1 pp1–2), three generated questions, insufficient evidence for a private phone number, v2 replacement answer (24 days, v2 p1), original-PDF preview, and approved deletion all worked. Direct public API checks processed text, scanned, and long synthetic PDFs, returned byte-identical previews, and denied cross-user file/suggestion/replacement/retrieval requests. A file survived a Render restart byte for byte and was subsequently deleted. Neon queries confirmed zero deleted file/chunk/citation rows. Five uncited chat messages remained after browser document deletion, consistent with the documented application deletion policy. Mobile at 390×844 showed no horizontal overflow; no browser console errors were captured. See [EDGE_CASE_REPORT.md](EDGE_CASE_REPORT.md) for exact limits and results. A public synthetic finance-table comparison, 20-page manual fact, and malicious-instruction question also passed with real Gemini calls; a public 56-page report answer, forced provider-fallback drill, backup restore, and third-party retention audit were not performed in this deployment pass.
 
 ViralLens is a TypeScript document chat application. Users can register, upload PDF files, select several documents, ask questions, inspect cited passages and source pages, replace documents, and delete documents. The backend uses Express, PostgreSQL with pgvector, Gemini embeddings and generation; the frontend uses Next.js and Tailwind CSS.
 
@@ -71,11 +83,11 @@ PostgreSQL/pgvector keeps ownership joins, vectors, and version activation in on
 
 ## What was intentionally not built
 
-A hosted deployment, distributed job queue, database row-level security, reliable text-coordinate highlighting inside original PDFs, formal claim entailment, and a full automated Playwright suite were outside this assessment's scope. The app offers cited excerpts and page navigation. `DEMO.md` is a recording script; no demo video is claimed.
+A distributed job queue, database row-level security, reliable text-coordinate highlighting inside original PDFs, formal claim entailment, and a full automated Playwright suite were outside this assessment's scope. The app offers cited excerpts and page navigation. `DEMO.md` is a recording script; no demo video is claimed.
 
 ## Biggest product risks
 
-Model-based citation checking can still accept misleading answers. Complex tables and poor scans may lose row/column meaning. Free-tier quotas and provider outages can return bounded errors. Third-party providers and backups may retain data after application deletion. Concurrent operations are guarded in tested races, but heavier distributed workloads and deletion during active indexing require more validation. Production hosting would need HTTPS termination, network isolation, monitoring, backup controls, and a formal privacy policy.
+Model-based citation checking can still accept misleading answers. Complex tables and poor scans may lose row/column meaning. Free-tier quotas and provider outages can return bounded errors. Third-party providers and backups may retain data after application deletion. Concurrent operations are guarded in tested races, but heavier distributed workloads and deletion during active indexing require more validation. The free hosted deployment has HTTPS, but lacks a verified backup/restore plan, formal monitoring, and a privacy policy.
 
 ## Verification
 

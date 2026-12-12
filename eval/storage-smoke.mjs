@@ -1,4 +1,4 @@
-import {readFile} from 'node:fs/promises';
+import {readFile,writeFile} from 'node:fs/promises';
 import {randomUUID} from 'node:crypto';
 
 const base=process.env.SMOKE_BASE||'http://localhost:4001';
@@ -20,6 +20,12 @@ console.log('PROCESSING',status);
 const preview=await fetch(`${base}/documents/${documentId}/versions/${versionId}/file`,{headers:{cookie}});
 const previewBytes=Buffer.from(await preview.arrayBuffer());
 console.log('PREVIEW',preview.status,previewBytes.equals(pdf),previewBytes.length);
+if(process.env.SMOKE_PERSIST_STATE){
+  await writeFile(process.env.SMOKE_PERSIST_STATE,JSON.stringify({base,email,password,documentId,versionId,file}));
+  console.log('PERSISTENCE_PHASE_ONE',status,previewBytes.equals(pdf));
+  if(status!=='ready'||!previewBytes.equals(pdf))process.exitCode=1;
+  process.exit();
+}
 const deletion=await json(`/documents/${documentId}`,{method:'DELETE',headers:{cookie}});
 const gone=await fetch(`${base}/documents/${documentId}/versions/${versionId}/file`,{headers:{cookie}});
 console.log('DELETE',deletion.body.ok,deletion.body.fileCleanupPending,'PREVIEW_AFTER_DELETE',gone.status);

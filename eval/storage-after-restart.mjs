@@ -1,0 +1,18 @@
+import {readFile,unlink} from 'node:fs/promises';
+const statePath=process.env.SMOKE_PERSIST_STATE;
+if(!statePath)throw new Error('SMOKE_PERSIST_STATE is required');
+const {base,email,password,documentId,versionId,file}=JSON.parse(await readFile(statePath,'utf8'));
+const login=await fetch(base+'/auth/login',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({email,password})});
+if(!login.ok)throw new Error(`Login failed after restart: ${login.status}`);
+const cookie=login.headers.get('set-cookie').split(';')[0];
+const url=`${base}/documents/${documentId}/versions/${versionId}/file`;
+const preview=await fetch(url,{headers:{cookie}});
+const expected=await readFile(file),actual=Buffer.from(await preview.arrayBuffer());
+const same=actual.equals(expected);
+console.log('PERSISTENCE_AFTER_RESTART',preview.status,same,actual.length);
+const deletion=await fetch(`${base}/documents/${documentId}`,{method:'DELETE',headers:{cookie}});
+const deletionBody=await deletion.json();
+const gone=await fetch(url,{headers:{cookie}});
+console.log('DELETE_AFTER_RESTART',deletion.status,deletionBody.fileCleanupPending,'OLD_URL',gone.status);
+if(preview.status!==200||!same||deletion.status!==200||gone.status!==404)process.exitCode=1;
+await unlink(statePath);
