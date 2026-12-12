@@ -4,6 +4,7 @@ ALTER TABLE users ADD COLUMN IF NOT EXISTS allow_external_ai boolean NOT NULL DE
 CREATE TABLE IF NOT EXISTS sessions(id uuid PRIMARY KEY DEFAULT gen_random_uuid(),user_id uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,token_hash text NOT NULL UNIQUE,expires_at timestamptz NOT NULL);
 CREATE TABLE IF NOT EXISTS documents(id uuid PRIMARY KEY DEFAULT gen_random_uuid(),user_id uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,name text NOT NULL,active_version_id uuid,created_at timestamptz NOT NULL DEFAULT now());
 CREATE TABLE IF NOT EXISTS document_versions(id uuid PRIMARY KEY DEFAULT gen_random_uuid(),document_id uuid NOT NULL REFERENCES documents(id) ON DELETE CASCADE,version integer NOT NULL,status text NOT NULL DEFAULT 'processing',error text,file_path text NOT NULL,page_count integer,created_at timestamptz NOT NULL DEFAULT now(),UNIQUE(document_id,version));
+CREATE TABLE IF NOT EXISTS document_files(version_id uuid PRIMARY KEY REFERENCES document_versions(id) ON DELETE CASCADE,content bytea NOT NULL);
 ALTER TABLE document_versions ADD COLUMN IF NOT EXISTS original_name text;
 ALTER TABLE document_versions ADD COLUMN IF NOT EXISTS ocr_page_count integer NOT NULL DEFAULT 0;
 DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname='active_version_fk') THEN ALTER TABLE documents ADD CONSTRAINT active_version_fk FOREIGN KEY(active_version_id) REFERENCES document_versions(id) ON DELETE SET NULL; END IF; END $$;
